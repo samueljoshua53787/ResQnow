@@ -10,10 +10,21 @@ export const SocketProvider = ({ children }) => {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-    // Connect directly to backend port 5001 on current host (supports PC localhost and Phone on local Wi-Fi)
-    const socketUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-      ? 'http://localhost:5001'
-      : `http://${window.location.hostname}:5001`;
+    // Allow explicit backend URL via env var, or connect to port 5001 on local HTTP hosts.
+    // On static HTTPS hosts like GitHub Pages (without a configured backend), skip live socket connection.
+    const configuredUrl = import.meta.env.VITE_SOCKET_URL;
+    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const isHttp = window.location.protocol === 'http:';
+
+    if (!configuredUrl && !isLocalHost && !isHttp) {
+      return undefined;
+    }
+
+    const socketUrl = configuredUrl || (
+      isLocalHost
+        ? 'http://localhost:5001'
+        : `http://${window.location.hostname}:5001`
+    );
 
     const newSocket = io(socketUrl, {
       transports: ['websocket', 'polling'],

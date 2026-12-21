@@ -37,7 +37,7 @@ export const App = () => {
     <AuthProvider>
       <SocketProvider>
         <DrivingSessionProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Navbar />
             <Routes>
               {/* Public Auth Routes */}
