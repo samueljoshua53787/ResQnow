@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "shell",
+      "label": "Run Backend (Port 5000)",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "group": "backend",
+        "reveal": "always"
+      }
+    },
+    {
+      "type": "shell",
+      "label": "Run Frontend (Port 3000)",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "group": "frontend",
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "🚀 Run Full ResQnow App",
+      "dependsOn": [
+        "Run Backend (Port 5000)",
+        "Run Frontend (Port 3000)"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}

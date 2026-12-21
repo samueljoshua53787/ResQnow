@@ -1,0 +1,45 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  margin-bottom: 16px;
+  border: 1px solid transparent;
+}
+
+.danger {
+  background-color: rgba(255, 23, 68, 0.15);
+  color: #FF5252;
+  border-color: rgba(255, 23, 68, 0.4);
+}
+
+.warning {
+  background-color: rgba(255, 193, 7, 0.15);
+  color: #FFD54F;
+  border-color: rgba(255, 193, 7, 0.4);
+}
+
+.info {
+  background-color: rgba(41, 182, 246, 0.15);
+  color: #81D4FA;
+  border-color: rgba(41, 182, 246, 0.4);
+}
+
+.success {
+  background-color: rgba(0, 230, 118, 0.15);
+  color: #69F0AE;
+  border-color: rgba(0, 230, 118, 0.4);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  font-size: 1.25rem;
+}
+
+.content {
+  flex: 1;
+}

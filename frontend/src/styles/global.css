@@ -1,0 +1,187 @@
+@import './variables.css';
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--accent-orange);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--accent-orange-hover);
+  text-decoration: underline;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* Scrollbar customization */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333333;
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-orange);
+}
+
+/* Leaflet Full-Color Map Overrides */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: #e5e3df !important;
+}
+
+.leaflet-tile {
+  filter: saturate(1.15) contrast(1.05) !important;
+}
+
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color);
+}
+
+/* Pulsing alarm pulse animation */
+@keyframes pulse-alarm {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.8), 0 0 20px rgba(255, 23, 68, 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 30px rgba(255, 23, 68, 0), 0 0 40px rgba(255, 23, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 23, 68, 0), 0 0 0 rgba(255, 23, 68, 0);
+  }
+}
+
+@keyframes pulse-orange {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.8), 0 0 15px rgba(255, 107, 0, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 20px rgba(255, 107, 0, 0), 0 0 30px rgba(255, 107, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 0, 0), 0 0 0 rgba(255, 107, 0, 0);
+  }
+}
+
+@keyframes marker-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.9);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 18px rgba(255, 23, 68, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 23, 68, 0);
+  }
+}
+
+@keyframes amb-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(41, 182, 246, 0.9);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 16px rgba(41, 182, 246, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(41, 182, 246, 0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes line-dash {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+
+@keyframes beacon-flash {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 12px #FF1744);
+  }
+  50% {
+    opacity: 0.5;
+    filter: drop-shadow(0 0 2px #FF1744);
+  }
+}
+
+/* Page Entrance Animation Utility */
+.animate-fade-in {
+  animation: fade-slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Dash animation for leaflet polylines */
+.animated-leaflet-route {
+  stroke-dasharray: 10, 10;
+  animation: line-dash 1.2s linear infinite;
+}

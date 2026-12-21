@@ -1,0 +1,92 @@
+.container {
+  max-width: 640px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 32px 24px;
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.permissionList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  padding: 16px;
+  border-radius: var(--radius-md);
+}
+
+.itemInfo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon {
+  color: var(--accent-orange);
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+}
+
+.itemName {
+  font-weight: 700;
+  font-size: var(--font-size-base);
+}
+
+.itemDesc {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.statusBadge {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+
+.granted {
+  background: rgba(0, 230, 118, 0.15);
+  color: var(--status-normal);
+  border: 1px solid rgba(0, 230, 118, 0.4);
+}
+
+.denied {
+  background: rgba(255, 23, 68, 0.15);
+  color: var(--status-danger);
+  border: 1px solid rgba(255, 23, 68, 0.4);
+}
+
+.prompt {
+  background: rgba(255, 107, 0, 0.15);
+  color: var(--accent-orange);
+  border: 1px solid var(--accent-orange-glow);
+}

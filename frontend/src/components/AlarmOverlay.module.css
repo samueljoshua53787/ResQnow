@@ -1,0 +1,82 @@
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(13, 13, 13, 0.95);
+  backdrop-filter: blur(10px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: pulse-alarm 1.5s infinite;
+}
+
+.modalContent {
+  background-color: #1A1A1A;
+  border: 3px solid #FF1744;
+  border-radius: var(--radius-lg);
+  padding: 36px 28px;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-alarm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.alertIcon {
+  color: #FF1744;
+  animation: pulse-alarm 1s infinite;
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.counterContainer {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  padding: 20px;
+  border-radius: var(--radius-md);
+  width: 100%;
+}
+
+.cycleBadge {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--accent-orange);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.countdownNumber {
+  font-size: var(--font-size-4xl);
+  font-weight: 900;
+  color: #FF1744;
+  margin: 10px 0;
+}
+
+.escalationNotice {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}

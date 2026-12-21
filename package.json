@@ -1,0 +1,16 @@
+{
+  "name": "resqnow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ResQnow Emergency Response & Crash Detection System",
+  "scripts": {
+    "start": "npm run dev",
+    "dev": "npx concurrently \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "backend": "npm --prefix backend run dev",
+    "frontend": "npm --prefix frontend run dev",
+    "seed": "node database/seed.js"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.5"
+  }
+}

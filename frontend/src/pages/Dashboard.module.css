@@ -1,0 +1,128 @@
+.dashboardContainer {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 24px;
+}
+
+.mapWrapper {
+  margin-bottom: 24px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.actionSection {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0;
+}
+
+.drivingBtn {
+  min-width: 260px;
+  box-shadow: 0 0 25px var(--accent-orange-glow);
+}
+
+.stopBtn {
+  min-width: 260px;
+  background-color: var(--status-danger) !important;
+  box-shadow: 0 0 25px rgba(255, 23, 68, 0.4) !important;
+}
+
+.statusHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: 900;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.activeSessionBadge {
+  background-color: rgba(0, 230, 118, 0.15);
+  color: var(--status-normal);
+  border: 1px solid rgba(0, 230, 118, 0.4);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Victim Medical Emergency ID Card */
+.medicalIdCard {
+  background: linear-gradient(180deg, rgba(28, 28, 28, 0.95) 0%, rgba(18, 18, 18, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 4px solid var(--accent-orange);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.medicalIdLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bloodGroupTag {
+  background: #FF1744;
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 1.25rem;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 12px rgba(255, 23, 68, 0.4);
+}
+
+.medicalIdDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.medicalIdTitle {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.medicalIdMeta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.medicalIdMeta strong {
+  color: #FFFFFF;
+}
+
+.iceBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #00E676;
+  background-color: rgba(0, 230, 118, 0.12);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 230, 118, 0.3);
+}

@@ -1,0 +1,90 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--min-touch-target);
+  padding: 12px 24px;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97) !important;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.primary {
+  background: linear-gradient(135deg, #FF6B00 0%, #FF3D00 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(255, 107, 0, 0.4);
+}
+
+.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FF8533 0%, #FF521A 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 107, 0, 0.6);
+}
+
+.secondary {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: var(--bg-card-hover);
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.danger {
+  background: linear-gradient(135deg, #FF1744 0%, #D50000 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(255, 23, 68, 0.5);
+  animation: beacon-flash 2.5s infinite;
+}
+
+.danger:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FF4569 0%, #FF0000 100%);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 28px rgba(255, 23, 68, 0.7);
+}
+
+.success {
+  background: linear-gradient(135deg, #00E676 0%, #00C853 100%);
+  color: #000000;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(0, 230, 118, 0.4);
+}
+
+.success:hover:not(:disabled) {
+  background: linear-gradient(135deg, #33EB91 0%, #00E676 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 230, 118, 0.6);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.large {
+  padding: 16px 32px;
+  font-size: var(--font-size-lg);
+  border-radius: var(--radius-lg);
+}
