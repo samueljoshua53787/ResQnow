@@ -1,7 +1,7 @@
 const { query } = require('../config/db.mysql');
 const { getRouteCoordinates, calculateDistanceKm } = require('../services/routingService');
 const { sendSMS } = require('../services/smsService');
-const logger = require('../utils/logger');
+const { classifyAccidentSeverity } = require('../ai');
 
 /**
  * Get Ambulance Driver Profile & Verification Status
@@ -71,6 +71,10 @@ const getActiveIncidents = async (req, res) => {
       location: { lat: parseFloat(inc.lat), lng: parseFloat(inc.lng) },
       speedBefore: inc.speed_before,
       impactMagnitude: inc.impact_magnitude,
+      severityAssessment: classifyAccidentSeverity({
+        speedBefore: inc.speed_before,
+        impactMagnitude: inc.impact_magnitude
+      }),
       createdAt: inc.created_at
     }))
   });
@@ -173,7 +177,7 @@ const getRecommendedHospitals = async (req, res) => {
  * Notify Hospital of Incoming Victim
  */
 const notifyHospital = async (req, res) => {
-  const { hospitalId, incidentId, etaMins, patientCondition, vitals, victimName, speedBefore, impactMagnitude } = req.body;
+  const { hospitalId, incidentId, etaMins, patientCondition, vitals, victimName, speedBefore, impactMagnitude, severityAssessment } = req.body;
 
   const hospitals = await query(`SELECT * FROM hospitals WHERE id = ?`, [hospitalId]);
   if (hospitals.length === 0) {
@@ -197,6 +201,14 @@ const notifyHospital = async (req, res) => {
     }
   }
 
+  // Attach AI severity estimate (reuse provided assessment or compute with safe fallback)
+  const resolvedSeverity =
+    severityAssessment ||
+    classifyAccidentSeverity({
+      speedBefore: incidentSpeed,
+      impactMagnitude: incidentImpact
+    });
+
   // Send rich Socket alert to hospital room and network
   const io = req.app.get('io');
   if (io) {
@@ -210,6 +222,7 @@ const notifyHospital = async (req, res) => {
       etaMins: etaMins || 5,
       speedBefore: incidentSpeed,
       impactMagnitude: incidentImpact,
+      severityAssessment: resolvedSeverity,
       patientCondition: patientCondition || `Trauma Alert: High-speed crash at ${incidentSpeed} km/h (${incidentImpact}g impact). Prepare Trauma Bay.`,
       vitals: vitals || { heartRate: 118, spo2: 95, bp: '105/65', gcs: 13, bloodGroup: 'O+', allergies: 'Penicillin' },
       timestamp: new Date()
@@ -218,7 +231,7 @@ const notifyHospital = async (req, res) => {
   }
 
   // Send SMS alert to hospital contact number
-  const smsText = `🚨 INCOMING TRAUMA VICTIM: Ambulance ${req.user.name} arriving in ~${etaMins || 5} mins. Victim: ${victim} (Crash at ${incidentSpeed} km/h). Prepare ER Bay.`;
+  const smsText = `🚨 INCOMING TRAUMA VICTIM: Ambulance ${req.user.name} arriving in ~${etaMins || 5} mins. Victim: ${victim} (Crash at ${incidentSpeed} km/h, AI Severity Estimate: ${resolvedSeverity.severity}). Prepare ER Bay.`;
   await sendSMS(hospital.contact_no, smsText);
 
   return res.json({

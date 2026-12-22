@@ -1,4 +1,5 @@
 const logger = require('../utils/logger');
+const { classifyAccidentSeverity } = require('../ai');
 
 const handleSocketEvents = (io, socket) => {
   logger.info(`New Socket Client Connected: ${socket.id}`);
@@ -17,7 +18,18 @@ const handleSocketEvents = (io, socket) => {
   // 1. Driver / Victim: Crash Trigger or SOS Broadcast
   socket.on('emergency_crash_triggered', (data) => {
     logger.info(`🚨 Socket: Emergency Crash Triggered by User #${data.userId || socket.userId}:`, data);
-    
+
+    // Ensure every broadcast includes an AI severity estimate (with safe fallback)
+    const severityAssessment =
+      data.severityAssessment ||
+      classifyAccidentSeverity({
+        speedBefore: data.speedBefore || 70,
+        impactMagnitude: data.impactMagnitude || 3.8,
+        speedDropKmh: data.speedDropKmh,
+        tiltAngleDeg: data.tiltAngleDeg,
+        sensorSnapshot: data.sensorSnapshot
+      });
+
     // Broadcast to ambulance network
     io.emit('ambulance_crash_alert', {
       incidentId: data.incidentId || Date.now(),
@@ -26,6 +38,7 @@ const handleSocketEvents = (io, socket) => {
       location: data.location || { lat: 12.9582, lng: 77.6493 },
       speedBefore: data.speedBefore || 70,
       impactMagnitude: data.impactMagnitude || 3.8,
+      severityAssessment,
       timestamp: new Date()
     });
   });
@@ -77,6 +90,7 @@ const handleSocketEvents = (io, socket) => {
       etaMins: data.etaMins || 5,
       speedBefore: data.speedBefore || 70,
       impactMagnitude: data.impactMagnitude || 3.8,
+      severityAssessment: data.severityAssessment || null,
       patientCondition: data.patientCondition || 'Severe Impact Collision - Trauma Alert',
       vitals: data.vitals || { heartRate: 118, spo2: 95, bp: '105/65', gcs: 13, bloodGroup: 'O+' },
       timestamp: new Date()

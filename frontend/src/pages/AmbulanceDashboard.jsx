@@ -3,6 +3,7 @@ import styles from './AmbulanceDashboard.module.css';
 import { MapView } from '../components/MapView';
 import { Button } from '../components/Button';
 import { AlertBanner } from '../components/AlertBanner';
+import { SeverityCard } from '../components/SeverityCard';
 import {
   getAmbulanceProfile,
   getActiveIncidents,
@@ -22,8 +23,7 @@ import {
   AlertTriangle,
   Play,
   Pause,
-  RotateCcw,
-  Clock
+  RotateCcw
 } from 'lucide-react';
 
 export const AmbulanceDashboard = () => {
@@ -80,6 +80,7 @@ export const AmbulanceDashboard = () => {
             location: newAlert.location || { lat: 12.9582, lng: 77.6493 },
             speedBefore: newAlert.speedBefore || 70,
             impactMagnitude: newAlert.impactMagnitude || 3.8,
+            severityAssessment: newAlert.severityAssessment || null,
             status: 'triggered'
           },
           ...filtered
@@ -298,6 +299,7 @@ export const AmbulanceDashboard = () => {
       etaMins: selectedHospital.estimatedEtaMins || 4,
       speedBefore: activeIncident.speedBefore || 70,
       impactMagnitude: activeIncident.impactMagnitude || 3.8,
+      severityAssessment: activeIncident.severityAssessment || null,
       patientCondition: `Trauma Code Red: High-Speed crash at ${activeIncident.speedBefore || 70} km/h (${activeIncident.impactMagnitude || 3.8}g blunt impact deceleration). Prepare Trauma Bay.`
     };
 
@@ -499,6 +501,8 @@ export const AmbulanceDashboard = () => {
                 <span>Blood Group: <strong style={{ color: '#FF1744' }}>O+</strong></span>
                 <span>Allergies: <strong>Penicillin</strong></span>
               </div>
+
+              <SeverityCard compact assessment={activeIncident.severityAssessment} />
             </div>
           )}
         </div>
@@ -536,6 +540,8 @@ export const AmbulanceDashboard = () => {
                   <span>Impact Speed: <strong style={{ color: '#FF1744' }}>{inc.speedBefore || 70} km/h</strong></span>
                   <span>Impact Deceleration: <strong>{typeof inc.impactMagnitude === 'number' ? inc.impactMagnitude.toFixed(1) : inc.impactMagnitude}g</strong></span>
                 </div>
+
+                <SeverityCard compact assessment={inc.severityAssessment} />
 
                 {inc.status === 'triggered' && (
                   <Button

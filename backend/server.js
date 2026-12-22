@@ -44,6 +44,7 @@ app.use('/api/user', require('./routes/user.routes'));
 app.use('/api/emergency', require('./routes/emergency.routes'));
 app.use('/api/ambulance', require('./routes/ambulance.routes'));
 app.use('/api/hospital', require('./routes/hospital.routes'));
+app.use('/api/ai', require('./routes/ai.routes'));
 
 // Fallback 404 Route Handler
 app.use((req, res) => {

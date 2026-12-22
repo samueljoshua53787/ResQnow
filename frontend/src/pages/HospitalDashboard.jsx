@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from './HospitalDashboard.module.css';
 import { Button } from '../components/Button';
 import { AlertBanner } from '../components/AlertBanner';
+import { SeverityCard } from '../components/SeverityCard';
 import { getHospitalProfile, updateBedCapacity, getIncomingPatients } from '../services/hospitalService';
 import { useSocket } from '../context/SocketContext';
 import {
@@ -11,13 +12,9 @@ import {
   Plus,
   Minus,
   Activity,
-  HeartPulse,
   Clock,
-  ShieldAlert,
   CheckSquare,
   Square,
-  Droplet,
-  Stethoscope,
   Siren,
   CheckCircle2,
   Send
@@ -117,6 +114,7 @@ export const HospitalDashboard = () => {
         triageLevel: 'red',
         speedBefore: speed,
         impactMagnitude: impact,
+        severityAssessment: data.severityAssessment || null,
         heartRate: data.vitals?.heartRate || 118,
         spo2: data.vitals?.spo2 || 95,
         bp: data.vitals?.bp || '105/65',
@@ -551,6 +549,9 @@ export const HospitalDashboard = () => {
                     <span>Impact Force: <strong>{typeof p.impactMagnitude === 'number' ? p.impactMagnitude.toFixed(1) : p.impactMagnitude}g</strong></span>
                     <span>Allergies: <strong style={{ color: '#FFD600' }}>{p.allergies || 'Penicillin'}</strong></span>
                   </div>
+
+                  {/* AI Accident Severity Estimate (Advisory Only) */}
+                  <SeverityCard compact assessment={p.severityAssessment} />
 
                   {/* Pre-Arrival Preparation Protocol Checklist */}
                   <div className={styles.checklistGrid}>

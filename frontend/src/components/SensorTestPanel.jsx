@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './SensorTestPanel.module.css';
 import { Button } from './Button';
-import { Sliders, Zap, AlertTriangle, Play, Square, Compass, Activity, Smartphone, Check } from 'lucide-react';
+import { Sliders, Zap, AlertTriangle, Compass, Activity, Smartphone } from 'lucide-react';
 
 export const SensorTestPanel = ({
   isDriving,
@@ -12,7 +12,8 @@ export const SensorTestPanel = ({
   onSetCruiseSpeed,
   onSimulateCrashTrigger,
   onSimulateRollover,
-  onManualAlarmTrigger
+  onManualAlarmTrigger,
+  onTestAiScenario
 }) => {
   return (
     <div className={styles.panel}>
@@ -117,6 +118,37 @@ export const SensorTestPanel = ({
           </div>
         </div>
       </div>
+
+      {onTestAiScenario && (
+        <div className={styles.section} style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <div className={styles.sectionLabel}>
+            AI Severity Agent — Test Scenarios (Synthetic Demo Model)
+          </div>
+          <div className={styles.btnRow}>
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => onTestAiScenario({ speedBefore: 35, impactMagnitude: 2.1, speedDropKmh: 20, tiltAngleDeg: 6 })}
+            >
+              Test Minor (35 km/h · 2.1g)
+            </Button>
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => onTestAiScenario({ speedBefore: 60, impactMagnitude: 3.3, speedDropKmh: 46, tiltAngleDeg: 22 })}
+            >
+              Test Moderate (60 km/h · 3.3g)
+            </Button>
+            <Button
+              variant="danger"
+              size="small"
+              onClick={() => onTestAiScenario({ speedBefore: 95, impactMagnitude: 5.2, speedDropKmh: 88, tiltAngleDeg: 48 })}
+            >
+              Test Severe (95 km/h · 5.2g)
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

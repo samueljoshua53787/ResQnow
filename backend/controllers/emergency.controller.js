@@ -2,18 +2,27 @@ const { query } = require('../config/db.mysql');
 const { isMongoConnected, getMongoStore } = require('../config/db.mongo');
 const TelemetryLog = require('../models/mongo/telemetryLog.model');
 const CrashEvent = require('../models/mongo/crashEvent.model');
-const DrivingSession = require('../models/mongo/drivingSession.model');
 const { dispatchEmergencyEscalation } = require('../services/notificationService');
-const logger = require('../utils/logger');
+const { classifyAccidentSeverity } = require('../ai');
 
 /**
  * Trigger Crash Incident and Initiate Emergency Escalation
  */
 const triggerEmergency = async (req, res) => {
   const user = req.user;
-  const { lat, lng, speedBefore, impactMagnitude, sessionId, sensorSnapshot } = req.body;
+  const { lat, lng, speedBefore, impactMagnitude, speedDropKmh, speedAfter, tiltAngleDeg, sessionId, sensorSnapshot } = req.body;
 
-  // 1. Create MySQL Emergency Incident Record
+  // 1. Run AI Accident Severity Classification Agent (advisory demonstration model with safe fallback)
+  const severityAssessment = classifyAccidentSeverity({
+    speedBefore,
+    impactMagnitude,
+    speedDropKmh,
+    speedAfter,
+    tiltAngleDeg,
+    sensorSnapshot
+  });
+
+  // 2. Create MySQL Emergency Incident Record
   const result = await query(
     `INSERT INTO emergency_incidents (user_id, lat, lng, speed_before, impact_magnitude, status)
      VALUES (?, ?, ?, ?, ?, 'triggered')`,
@@ -21,7 +30,7 @@ const triggerEmergency = async (req, res) => {
   );
   const incidentId = result.insertId;
 
-  // 2. Create MongoDB Raw Sensor Snapshot Log
+  // 3. Create MongoDB Raw Sensor Snapshot + AI Severity Assessment Log
   const eventPayload = {
     incidentId,
     sessionId: sessionId || `session_${Date.now()}`,
@@ -31,6 +40,7 @@ const triggerEmergency = async (req, res) => {
     speedBefore: speedBefore || 0,
     impactMagnitude: impactMagnitude || 0,
     sensorSnapshot: sensorSnapshot || {},
+    severityAssessment,
     outcome: 'escalated'
   };
 
@@ -40,7 +50,7 @@ const triggerEmergency = async (req, res) => {
     getMongoStore().crash_events.push(eventPayload);
   }
 
-  // 3. Dispatch Notification Escalation (Contacts, Volunteers, Ambulances)
+  // 4. Dispatch Notification Escalation (Contacts, Volunteers, Ambulances) with AI Severity
   const io = req.app.get('io');
   const dispatchSummary = await dispatchEmergencyEscalation({
     incidentId,
@@ -48,6 +58,7 @@ const triggerEmergency = async (req, res) => {
     location: { lat, lng },
     speedBefore,
     impactMagnitude,
+    severityAssessment,
     io
   });
 
@@ -57,6 +68,7 @@ const triggerEmergency = async (req, res) => {
     data: {
       incidentId,
       status: 'triggered',
+      severityAssessment,
       escalation: dispatchSummary
     }
   });

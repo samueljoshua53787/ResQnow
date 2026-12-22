@@ -1,6 +1,6 @@
 import React from 'react';
 import styles from './TelemetryStrip.module.css';
-import { Gauge, Activity, Compass, ShieldAlert, Satellite, Zap } from 'lucide-react';
+import { Gauge, Activity, Compass, ShieldAlert, Satellite } from 'lucide-react';
 
 const getCardinal = (angle = 0) => {
   const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];

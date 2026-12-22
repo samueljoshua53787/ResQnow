@@ -15,6 +15,14 @@ const crashEventSchema = new mongoose.Schema({
     accel: { x: Number, y: Number, z: Number },
     gyro: { alpha: Number, beta: Number, gamma: Number }
   },
+  severityAssessment: {
+    severity: { type: String, enum: ['Minor', 'Moderate', 'Severe'] },
+    confidence: { type: Number },
+    priorityLevel: { type: String, enum: ['LOW', 'MEDIUM', 'HIGH'] },
+    explanation: { type: String },
+    modelSource: { type: String },
+    isFallback: { type: Boolean }
+  },
   outcome: { type: String, enum: ['escalated', 'dismissed_okay', 'cancelled'], default: 'escalated' }
 }, { timestamps: true });
 

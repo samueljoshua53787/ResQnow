@@ -7,6 +7,7 @@ import { TelemetryStrip } from '../components/TelemetryStrip';
 import { Button } from '../components/Button';
 import { AlarmOverlay } from '../components/AlarmOverlay';
 import { AlertBanner } from '../components/AlertBanner';
+import { SeverityCard } from '../components/SeverityCard';
 import {
   Car,
   Navigation,
@@ -15,8 +16,6 @@ import {
   ShieldCheck,
   ShieldAlert,
   Sliders,
-  Ambulance,
-  Building2,
   CheckCircle2,
   Clock
 } from 'lucide-react';
@@ -38,6 +37,8 @@ export const Dashboard = () => {
     totalSecondsRemaining,
     emergencyEscalated,
     emergencyStatusMessage,
+    severityAssessment,
+    runSeverityPreview,
     triggerCrashAlarm,
     muteAlarmSiren,
     dismissAlarm,
@@ -269,7 +270,7 @@ export const Dashboard = () => {
         />
       </div>
 
-      {/* Precision 4-Column Live Telemetry Strip */}
+      {/* Telemetry Strip + AI Accident Severity Classification Result */}
       <TelemetryStrip
         isDriving={isDriving}
         speedKmh={geo.speedKmh}
@@ -280,6 +281,9 @@ export const Dashboard = () => {
         impactDetected={alarmActive}
         hasGpsLock={geo.hasGpsLock}
       />
+
+      {/* AI Accident Severity Classification Card (shown after crash detection or AI test scenario) */}
+      <SeverityCard assessment={severityAssessment} />
 
       {/* Primary User Actions */}
       <div className={styles.actionSection}>
@@ -322,6 +326,7 @@ export const Dashboard = () => {
           onSimulateCrashTrigger={() => handleSimulateCrashTrigger(70)}
           onSimulateRollover={handleSimulateRollover}
           onManualAlarmTrigger={handleManualAlarmTrigger}
+          onTestAiScenario={runSeverityPreview}
         />
       )}
 
@@ -332,6 +337,7 @@ export const Dashboard = () => {
         cycleSeconds={cycleSecondsRemaining}
         totalSeconds={totalSecondsRemaining}
         isMuted={alarmMuted}
+        severityAssessment={severityAssessment}
         onImOkay={dismissAlarm}
         onToggleMute={muteAlarmSiren}
         onTriggerSOS={() => executeEscalation({ speedBefore: geo.speedKmh || 70, impactMagnitude: 3.8, location: geo.location })}

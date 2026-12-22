@@ -1,5 +1,5 @@
 const { query } = require('../config/db.mysql');
-const logger = require('../utils/logger');
+const { classifyAccidentSeverity } = require('../ai');
 
 /**
  * Get Hospital Profile & Emergency Bed Status
@@ -92,6 +92,10 @@ const getIncomingPatients = async (req, res) => {
       status: inc.status,
       speedBefore: inc.speed_before,
       impactMagnitude: inc.impact_magnitude,
+      severityAssessment: classifyAccidentSeverity({
+        speedBefore: inc.speed_before,
+        impactMagnitude: inc.impact_magnitude
+      }),
       location: { lat: parseFloat(inc.lat), lng: parseFloat(inc.lng) },
       createdAt: inc.created_at
     }))

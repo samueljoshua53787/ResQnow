@@ -4,6 +4,7 @@ import { useAccelerometer } from '../hooks/useAccelerometer';
 import { useGyroscope } from '../hooks/useGyroscope';
 import { evaluateCrashCondition } from '../utils/crashDetection';
 import { sendTelemetryBatch, triggerEmergencyIncident } from '../services/incidentService';
+import { classifyAccidentSeverity } from '../services/aiService';
 import { alarmSynth } from '../utils/audioAlarm';
 import { useSocket } from './SocketContext';
 
@@ -24,6 +25,7 @@ export const DrivingSessionProvider = ({ children }) => {
   const [emergencyEscalated, setEmergencyEscalated] = useState(false);
   const [dispatchedIncident, setDispatchedIncident] = useState(null);
   const [emergencyStatusMessage, setEmergencyStatusMessage] = useState(null);
+  const [severityAssessment, setSeverityAssessment] = useState(null);
 
   // Sensor telemetry streams with cross-coupled speed
   const geo = useGeolocation(isDriving);
@@ -43,6 +45,7 @@ export const DrivingSessionProvider = ({ children }) => {
     setEmergencyEscalated(false);
     setDispatchedIncident(null);
     setEmergencyStatusMessage(null);
+    setSeverityAssessment(null);
     telemetryBufferRef.current = [];
   };
 
@@ -95,6 +98,8 @@ export const DrivingSessionProvider = ({ children }) => {
     if (crashCheck.isCrashDetected) {
       triggerCrashAlarm({
         speedBefore: crashCheck.recentMaxSpeed || geo.speedKmh || 70,
+        speedAfter: geo.speedKmh,
+        speedDropKmh: crashCheck.speedDrop,
         impactMagnitude: crashCheck.impactMagnitude || 3.8,
         location: geo.location
       });
@@ -107,9 +112,32 @@ export const DrivingSessionProvider = ({ children }) => {
 
     const speed = details.speedBefore || geo.topSpeedKmh || geo.speedKmh || 70;
     const impact = details.impactMagnitude || accel.peakG || accel.accel.magG || 3.8;
+    const speedDrop = details.speedDropKmh !== undefined ? details.speedDropKmh : speed;
     const loc = details.location || geo.location;
+    const tiltAngleDeg =
+      details.tiltAngleDeg !== undefined
+        ? details.tiltAngleDeg
+        : Math.max(Math.abs(gyro.gyro?.beta || 0), Math.abs(gyro.gyro?.gamma || 0));
 
-    crashDetailsRef.current = { speedBefore: speed, impactMagnitude: impact, location: loc };
+    crashDetailsRef.current = {
+      speedBefore: speed,
+      impactMagnitude: impact,
+      speedDropKmh: speedDrop,
+      tiltAngleDeg,
+      location: loc
+    };
+
+    // Invoke the AI Accident Severity Classification Agent asynchronously (with safe fallback)
+    classifyAccidentSeverity({
+      speedBefore: speed,
+      impactMagnitude: impact,
+      speedDropKmh: speedDrop,
+      tiltAngleDeg,
+      sensorSnapshot: { accel: accel.accel, gyro: gyro.gyro }
+    }).then((assessment) => {
+      crashDetailsRef.current.severityAssessment = assessment;
+      setSeverityAssessment(assessment);
+    });
 
     setAlarmActive(true);
     setAlarmMuted(false);
@@ -173,9 +201,35 @@ export const DrivingSessionProvider = ({ children }) => {
 
     const speedVal = details.speedBefore || crashDetailsRef.current.speedBefore || geo.topSpeedKmh || geo.speedKmh || 70;
     const impactVal = details.impactMagnitude || crashDetailsRef.current.impactMagnitude || accel.peakG || accel.accel.magG || 3.8;
+    const speedDropVal =
+      details.speedDropKmh !== undefined
+        ? details.speedDropKmh
+        : crashDetailsRef.current.speedDropKmh !== undefined
+        ? crashDetailsRef.current.speedDropKmh
+        : speedVal;
+    const tiltVal =
+      details.tiltAngleDeg !== undefined
+        ? details.tiltAngleDeg
+        : crashDetailsRef.current.tiltAngleDeg !== undefined
+        ? crashDetailsRef.current.tiltAngleDeg
+        : Math.max(Math.abs(gyro.gyro?.beta || 0), Math.abs(gyro.gyro?.gamma || 0));
     const locVal = details.location || crashDetailsRef.current.location || geo.location;
 
-    setEmergencyStatusMessage(`🚨 EMERGENCY BROADCAST: Crash at ${speedVal} km/h (${impactVal}g) dispatched to 108 Ambulance Network!`);
+    // Classify severity before dispatch (safe fallback guarantees dispatch never blocks)
+    const assessment =
+      details.severityAssessment ||
+      await classifyAccidentSeverity({
+        speedBefore: speedVal,
+        impactMagnitude: impactVal,
+        speedDropKmh: speedDropVal,
+        tiltAngleDeg: tiltVal,
+        sensorSnapshot: { accel: accel.accel, gyro: gyro.gyro }
+      });
+    setSeverityAssessment(assessment);
+
+    setEmergencyStatusMessage(
+      `🚨 EMERGENCY BROADCAST (${assessment.severity.toUpperCase()} — ${assessment.confidence}% conf): Crash at ${speedVal} km/h (${impactVal}g) dispatched to 108 Ambulance Network!`
+    );
 
     // Emit live WebSocket event directly for zero-latency multi-role dispatch
     if (socket) {
@@ -186,6 +240,9 @@ export const DrivingSessionProvider = ({ children }) => {
         location: locVal,
         speedBefore: speedVal,
         impactMagnitude: impactVal,
+        speedDropKmh: speedDropVal,
+        tiltAngleDeg: tiltVal,
+        severityAssessment: assessment,
         timestamp: new Date()
       });
     }
@@ -196,11 +253,16 @@ export const DrivingSessionProvider = ({ children }) => {
         lng: locVal.lng,
         speedBefore: speedVal,
         impactMagnitude: impactVal,
+        speedDropKmh: speedDropVal,
+        tiltAngleDeg: tiltVal,
         sessionId: sessionId || `session_${Date.now()}`,
         sensorSnapshot: { accel: accel.accel, gyro: gyro.gyro }
       });
       if (res.data) {
         setDispatchedIncident(res.data);
+        if (res.data.severityAssessment) {
+          setSeverityAssessment(res.data.severityAssessment);
+        }
       }
     } catch (err) {
       console.warn('Dispatch API recorded via fallback:', err.message);
@@ -212,6 +274,13 @@ export const DrivingSessionProvider = ({ children }) => {
     alarmSynth.stopAlarm();
     setAlarmActive(false);
     setAlarmMuted(false);
+  };
+
+  // Direct helper for testing the AI Severity Classification Agent without triggering an SOS
+  const runSeverityPreview = async (telemetry) => {
+    const assessment = await classifyAccidentSeverity(telemetry);
+    setSeverityAssessment(assessment);
+    return assessment;
   };
 
   return (
@@ -233,6 +302,8 @@ export const DrivingSessionProvider = ({ children }) => {
         emergencyEscalated,
         dispatchedIncident,
         emergencyStatusMessage,
+        severityAssessment,
+        runSeverityPreview,
         triggerCrashAlarm,
         muteAlarmSiren,
         dismissAlarm,

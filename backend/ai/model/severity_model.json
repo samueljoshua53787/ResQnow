@@ -1,0 +1,113 @@
+{
+  "modelName": "ResQnow AI Accident Severity Classification Agent",
+  "modelType": "demonstration_model",
+  "algorithm": "Multinomial Logistic Regression (Softmax) with StandardScaler",
+  "library": "scikit-learn",
+  "version": "1.0.0",
+  "trainedAt": "2026-12-22T14:59:37.484890+00:00",
+  "dataset": {
+    "type": "synthetic",
+    "isRealAccidentData": false,
+    "file": "dataset/synthetic_accident_dataset.csv",
+    "totalSamples": 600,
+    "samplesPerClass": 200,
+    "trainSamples": 480,
+    "testSamples": 120,
+    "note": "SYNTHETIC DEMONSTRATION DATASET generated for academic VTU project demonstration only. Not derived from real-world road accident records."
+  },
+  "disclaimer": "Advisory demonstration model only. Predictions support emergency dispatch prioritization and must NOT independently make medical decisions.",
+  "featureNames": [
+    "speedBeforeKmh",
+    "accelMagnitudeG",
+    "speedDropKmh",
+    "tiltAngleDeg"
+  ],
+  "classes": [
+    "Minor",
+    "Moderate",
+    "Severe"
+  ],
+  "scaler": {
+    "mean": [
+      58.831354,
+      3.386208,
+      46.649813,
+      25.662125
+    ],
+    "scale": [
+      24.05095,
+      1.247912,
+      26.781786,
+      20.775851
+    ]
+  },
+  "coefficients": [
+    [
+      -1.465866,
+      -3.149743,
+      -2.664215,
+      -1.838171
+    ],
+    [
+      0.28373,
+      0.167833,
+      0.195239,
+      0.10904
+    ],
+    [
+      1.182136,
+      2.98191,
+      2.468976,
+      1.729131
+    ]
+  ],
+  "intercept": [
+    -2.802961,
+    2.992734,
+    -0.189773
+  ],
+  "metrics": {
+    "testAccuracy": 0.95,
+    "cvMeanAccuracy": 0.9604,
+    "cvStdAccuracy": 0.0202,
+    "confusionMatrixLabels": [
+      "Minor",
+      "Moderate",
+      "Severe"
+    ],
+    "confusionMatrix": [
+      [
+        39,
+        1,
+        0
+      ],
+      [
+        2,
+        37,
+        1
+      ],
+      [
+        0,
+        2,
+        38
+      ]
+    ],
+    "perClass": {
+      "Minor": {
+        "precision": 0.9512,
+        "recall": 0.975,
+        "f1": 0.963
+      },
+      "Moderate": {
+        "precision": 0.925,
+        "recall": 0.925,
+        "f1": 0.925
+      },
+      "Severe": {
+        "precision": 0.9744,
+        "recall": 0.95,
+        "f1": 0.962
+      }
+    }
+  }
+}

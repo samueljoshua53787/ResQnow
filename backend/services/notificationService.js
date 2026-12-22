@@ -28,14 +28,17 @@ const logNotification = async (incidentId, channel, recipient, message, status =
 /**
  * Escalate Crash Alert to Emergency Contacts, Volunteers, and Ambulances
  */
-const dispatchEmergencyEscalation = async ({ incidentId, user, location, speedBefore, impactMagnitude, io }) => {
+const dispatchEmergencyEscalation = async ({ incidentId, user, location, speedBefore, impactMagnitude, severityAssessment, io }) => {
   logger.info(`🚨 STARTING EMERGENCY ESCALATION FOR INCIDENT #${incidentId} (User: ${user.name})`);
 
   const mapsLink = `https://www.openstreetmap.org/?mlat=${location.lat}&mlon=${location.lng}#map=16/${location.lat}/${location.lng}`;
+  const severityTag = severityAssessment
+    ? ` [AI Severity Estimate: ${severityAssessment.severity} (${severityAssessment.confidence}% confidence, ${severityAssessment.priorityLevel} priority)]`
+    : '';
 
   // 1. Alert Emergency Contacts (Max 4)
   const contacts = await query(`SELECT * FROM emergency_contacts WHERE user_id = ? LIMIT 4`, [user.id]);
-  const alertText = `🚨 URGENT RESQNOW ALERT: High-speed crash detected for ${user.name}! Location: ${mapsLink}. Please respond or dispatch emergency assistance immediately.`;
+  const alertText = `🚨 URGENT RESQNOW ALERT: High-speed crash detected for ${user.name}!${severityTag} Location: ${mapsLink}. Please respond or dispatch emergency assistance immediately.`;
 
   for (const contact of contacts) {
     await sendSMS(contact.phone, alertText);
@@ -50,7 +53,8 @@ const dispatchEmergencyEscalation = async ({ incidentId, user, location, speedBe
       text: alertText,
       html: `<div style="font-family:sans-serif; background:#0d0d0d; color:#fff; padding:20px; border-radius:8px;">
         <h2 style="color:#ff6b00;">🚨 RESQNOW EMERGENCY ESCALATION</h2>
-        <p>A severe impact (${impactMagnitude.toFixed(1)} g) was detected for <strong>${user.name}</strong> while driving at <strong>${speedBefore.toFixed(1)} km/h</strong>.</p>
+        <p>A crash impact (${Number(impactMagnitude || 0).toFixed(1)} g) was detected for <strong>${user.name}</strong> while driving at <strong>${Number(speedBefore || 0).toFixed(1)} km/h</strong>.</p>
+        ${severityAssessment ? `<p><strong>AI Severity Estimate:</strong> ${severityAssessment.severity} (${severityAssessment.confidence}% confidence, advisory dispatch priority: ${severityAssessment.priorityLevel})</p>` : ''}
         <p><a href="${mapsLink}" style="background:#ff6b00; color:#fff; padding:10px 16px; text-decoration:none; border-radius:4px; display:inline-block;">View Live Crash Location on Map</a></p>
       </div>`
     });
@@ -84,6 +88,7 @@ const dispatchEmergencyEscalation = async ({ incidentId, user, location, speedBe
       location,
       speedBefore: parseFloat(speedBefore) || 70,
       impactMagnitude: parseFloat(impactMagnitude) || 3.8,
+      severityAssessment: severityAssessment || null,
       timestamp: new Date()
     });
     await logNotification(incidentId, 'socket', 'ambulance_network', `Dispatched to ${ambulanceDrivers.length} verified ambulance units`);
