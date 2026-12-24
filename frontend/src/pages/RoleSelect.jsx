@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './RoleSelect.module.css';
@@ -63,6 +64,11 @@ export const RoleSelect = () => {
           </div>
         </div>
       </div>
+
+      {/* Project Credits */}
+      <p className={styles.credits}>
+        Designed &amp; Developed by Samuel Joshua, Jaffer Hameed, Kishan Kumar &amp; Vaibhav
+      </p>
     </div>
   );
 };
